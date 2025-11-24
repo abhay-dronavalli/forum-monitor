@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: forum-monitor-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: MONGODB_URI
+        fromDatabase:
+          name: forum-monitor-db
+          property: connectionString
+    healthCheckPath: /api/config
+
+  - type: web
+    name: forum-monitor-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: BACKEND_URL
+        fromService:
+          name: forum-monitor-backend
+          type: web
+          property: host
+
+databases:
+  - name: forum-monitor-db
+    databaseName: forum_monitor
+    user: forum_monitor
